@@ -15,12 +15,12 @@ export const getApiErrorMessage = (error, fallbackMessage) => {
 
   // Network error or connection refused
   if (error.code === "ERR_NETWORK") {
-    return "Network error. Please ensure the backend server is running on port 5000.";
+    return "Connection lost. Check your network and try again.";
   }
 
   // Connection refused
   if (error.code === "ECONNREFUSED" || error.message?.includes("ERR_CONNECTION_REFUSED")) {
-    return "Cannot connect to the server. Please ensure it's running on port 5000.";
+    return "The service is unavailable. Please try again shortly.";
   }
 
   // Connection reset
@@ -59,7 +59,7 @@ export const clearStoredAuth = () => {
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000",
-  timeout: 10000,
+  timeout: 65000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -79,7 +79,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     // Handle different error types
-    if (!error.response) {
+    if (!error.response && error.code !== "ECONNABORTED") {
       // Network error
       error.code = "ERR_NETWORK";
     }

@@ -31,7 +31,7 @@ export function AppProvider({ children }) {
   });
 
   useEffect(() => {
-    if (!navigator.geolocation) {
+    if (!auth?.token || !navigator.geolocation) {
       return;
     }
 
@@ -44,7 +44,7 @@ export function AppProvider({ children }) {
       },
       () => {}
     );
-  }, []);
+  }, [auth?.token]);
 
   useEffect(() => {
     const bootstrapAuth = async () => {
@@ -72,9 +72,11 @@ export function AppProvider({ children }) {
         setActivityFeed(activityResponse.data.activities || []);
         setUserHistory(historyResponse.data.history || []);
       } catch (error) {
-        clearStoredAuth();
-        setAuth(null);
-        toast.error(getApiErrorMessage(error, "Your session expired. Please login again."));
+        if ([401,403].includes(error.response?.status)) {
+          clearStoredAuth();
+          setAuth(null);
+        }
+        toast.error(getApiErrorMessage(error, "Unable to refresh your session. Please retry."));
       } finally {
         setBootLoading(false);
       }
