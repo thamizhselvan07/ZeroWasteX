@@ -10,6 +10,9 @@ def serialize_food(food_document):
 
     serialized_food = dict(food_document)
     serialized_food["id"] = str(serialized_food.pop("_id"))
+    for field in ("donor", "requested_by", "picked_by"):
+        if isinstance(serialized_food.get(field), dict):
+            serialized_food[field] = {k:v for k,v in serialized_food[field].items() if k != "email"}
     location = serialized_food.get("location") or {}
     latitude = serialized_food.get("latitude", location.get("lat"))
     longitude = serialized_food.get("longitude", location.get("lng"))
@@ -102,7 +105,12 @@ def update_food_status(food_identifier, status, extra_fields=None, required_curr
     if extra_fields:
         update_payload.update(extra_fields)
 
-    collection.update_one(query, {"$set": update_payload})
+    query = {"_id": food_item["_id"]}
+    if required_current_status:
+        query["status"] = required_current_status
+    result = collection.update_one(query, {"$set": update_payload})
+    if result is None or not getattr(result, "matched_count", 1):
+        return None
     return get_food_by_identifier(food_identifier)
 
 

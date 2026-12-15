@@ -41,7 +41,7 @@ def signup():
 
         return jsonify({"success": True, "message": "Account created successfully.", "token": token, "user": user}), 201
     except Exception as error:
-        return jsonify({"success": False, "message": f"An error occurred: {str(error)}"}), 500
+        return jsonify({"success": False, "message": "Account service unavailable. Please try again later."}), 500
 
 
 @auth_blueprint.route("/login", methods=["POST"])
@@ -68,7 +68,7 @@ def login():
 
         return jsonify({"success": True, "message": "Login successful.", "token": token, "user": user}), 200
     except Exception as error:
-        return jsonify({"success": False, "message": f"An error occurred: {str(error)}"}), 500
+        return jsonify({"success": False, "message": "Account service unavailable. Please try again later."}), 500
 
 
 @auth_blueprint.route("/me", methods=["GET"])

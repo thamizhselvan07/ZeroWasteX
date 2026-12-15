@@ -28,28 +28,14 @@ def get_mongo_client():
 
         mongo_uri = os.getenv("MONGO_URI")
         if not mongo_uri:
-            _connection_error = "MONGO_URI is not set in environment variables"
-            _use_memory_storage = True
-            print("[WARNING] MONGO_URI not configured. Using in-memory storage")
-            return None
-        
+            raise RuntimeError("Configure MONGO_URI for persistent storage")
+        client = MongoClient(mongo_uri, serverSelectionTimeoutMS=5000)
         try:
-            _client = MongoClient(
-                mongo_uri, 
-                serverSelectionTimeoutMS=3000, 
-                connectTimeoutMS=3000,
-                retryWrites=False,
-                authSource='admin'
-            )
-            # Test the connection with a short timeout
-            _client.admin.command('ping', maxTimeMS=3000)
-            print("[INFO] Connected to MongoDB successfully")
-        except (ServerSelectionTimeoutError, ConnectionFailure, Exception) as e:
-            _connection_error = f"Failed to connect to MongoDB: {str(e)}"
-            _use_memory_storage = True
-            _client = None
-            print(f"[WARNING] {_connection_error}")
-            print("[INFO] Falling back to in-memory storage")
+            client.admin.command("ping")
+        except Exception:
+            client.close()
+            raise
+        _client = client
 
     return _client
 
@@ -70,7 +56,8 @@ def get_food_collection():
     database = client["foodbridge"]
     collection = database["foods"]
     activity_collection = database["activities"]
-    seed_sample_data(collection, activity_collection)
+    if os.getenv("SEED_SAMPLE_DATA", "false").lower() == "true":
+        seed_sample_data(collection, activity_collection)
 
     return collection
 
@@ -98,6 +85,7 @@ def get_activity_collection():
     database = client["foodbridge"]
     collection = database["activities"]
     food_collection = database["foods"]
-    seed_sample_data(food_collection, collection)
+    if os.getenv("SEED_SAMPLE_DATA", "false").lower() == "true":
+        seed_sample_data(food_collection, collection)
 
     return collection

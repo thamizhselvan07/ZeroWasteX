@@ -44,12 +44,14 @@ def _record_activity(action, message, food):
 
 
 def _build_food_response(status):
-    foods = fetch_all_food(status=status)
+    foods = [f for f in fetch_all_food(status=status)
+             if f["status"] != "draft" or f.get("donor_user_id") == g.current_user["id"]]
     return jsonify({"success": True, "foods": foods, "count": len(foods)}), 200
 
 
 @food_blueprint.route("/foods", methods=["GET"])
 @food_blueprint.route("/api/foods", methods=["GET"])
+@require_auth
 def get_available_food():
     status = request.args.get("status") or "available"
 
@@ -61,6 +63,7 @@ def get_available_food():
 
 @food_blueprint.route("/foods/all", methods=["GET"])
 @food_blueprint.route("/api/foods/all", methods=["GET"])
+@require_auth
 def get_all_food():
     status = request.args.get("status")
 
@@ -71,9 +74,11 @@ def get_all_food():
 
 
 @food_blueprint.route("/activity-feed", methods=["GET"])
+@require_auth
 def get_activity_feed():
     try:
-        activities = fetch_recent_activity(limit=20)
+        activities = [a for a in fetch_recent_activity(limit=20)
+                      if (a.get("target") or {}).get("status") != "draft"]
         return jsonify({"success": True, "activities": activities, "count": len(activities)}), 200
     except Exception:
         return jsonify({"success": False, "message": "Failed to fetch activity feed."}), 500
@@ -128,7 +133,6 @@ def add_food():
                 "donor": {
                     "user_id": g.current_user["id"],
                     "name": g.current_user["name"],
-                    "email": g.current_user["email"],
                     "role": g.current_user.get("role", "donor"),
                 },
                 "created_at": timestamp,
@@ -160,6 +164,10 @@ def request_food(food_id=None):
     if not food_item:
         return jsonify({"success": False, "message": "Food item not found."}), 404
 
+    if food_item.get("donor_user_id") == g.current_user["id"]:
+        return jsonify(success=False, message="Choose another donor’s offer."), 409
+    if not FoodModel.is_open(food_item.get("expiry_time")):
+        return jsonify(success=False, message="This pickup window has closed."), 409
     if food_item.get("status") != "available":
         return jsonify({"success": False, "message": "Food item is not available for pickup."}), 409
 
@@ -178,7 +186,6 @@ def request_food(food_id=None):
                 "requested_by": {
                     "user_id": g.current_user["id"],
                     "name": g.current_user["name"],
-                    "email": g.current_user["email"],
                     "role": g.current_user.get("role", "volunteer"),
                 },
             },
@@ -215,7 +222,7 @@ def pickup_food():
     if food_item.get("status") != "requested":
         return jsonify({"success": False, "message": "Only requested food can be marked as picked."}), 409
 
-    request_owner = food_item.get("user_id") or food_item.get("requested_by", {}).get("user_id")
+    request_owner = food_item.get("user_id") or (food_item.get("requested_by") or {}).get("user_id")
     if request_owner != g.current_user["id"]:
         return jsonify({"success": False, "message": "Only the requesting user can mark this item as picked."}), 403
 
@@ -231,7 +238,6 @@ def pickup_food():
                 "picked_by": {
                     "user_id": g.current_user["id"],
                     "name": g.current_user["name"],
-                    "email": g.current_user["email"],
                     "role": g.current_user.get("role", "volunteer"),
                 },
             },

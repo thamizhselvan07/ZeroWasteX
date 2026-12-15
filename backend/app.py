@@ -1,4 +1,5 @@
 import os
+import secrets
 
 from flask import Flask
 from dotenv import load_dotenv
@@ -16,14 +17,15 @@ def create_app():
     CORS(
         app,
         resources={r"/*": {
-            "origins": "*",
+            "origins": os.getenv("CORS_ORIGINS", "https://zero-waste-x.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(","),
             "methods": ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
             "allow_headers": ["Content-Type", "Authorization"],
             "expose_headers": ["Content-Type"]
         }}
     )
 
-    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "zerowastex-dev-secret")
+    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or secrets.token_hex(32)
+    app.config["MAX_CONTENT_LENGTH"] = 65536
 
     app.register_blueprint(health_blueprint, url_prefix="/health")
     app.register_blueprint(auth_blueprint)
@@ -44,4 +46,4 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()

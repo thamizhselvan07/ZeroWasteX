@@ -1,3 +1,4 @@
+from services.auth_middleware import require_auth
 from flask import Blueprint, jsonify
 
 from services.food_service import fetch_all_food
@@ -12,9 +13,10 @@ metrics_blueprint = Blueprint("metrics", __name__)
 
 
 @metrics_blueprint.route("/api/metrics", methods=["GET"])
+@require_auth
 def get_metrics():
     try:
-        foods = fetch_all_food()
+        foods = [f for f in fetch_all_food() if f.get("status") != "draft"]
         metrics = compute_impact_metrics(foods)
         heatmap = build_heatmap_points(foods)
 
@@ -28,9 +30,10 @@ def get_metrics():
 
 
 @metrics_blueprint.route("/api/leaderboard", methods=["GET"])
+@require_auth
 def get_leaderboard():
     try:
-        foods = fetch_all_food()
+        foods = [f for f in fetch_all_food() if f.get("status") != "draft"]
 
         volunteer_scores = {}
 

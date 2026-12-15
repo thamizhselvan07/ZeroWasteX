@@ -71,6 +71,7 @@ def build_heatmap_points(foods):
 
 
 def compute_impact_metrics(foods):
+    foods = [f for f in foods if f.get("status") in {"picked", "completed"}]
     total_quantity = sum(parse_quantity(food.get("quantity")) for food in foods)
     completed = sum(1 for food in foods if food.get("status") in {"picked", "completed"})
 

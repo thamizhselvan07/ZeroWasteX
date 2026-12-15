@@ -1,5 +1,8 @@
 # In-memory storage for development (no MongoDB required)
 import os
+from threading import RLock
+
+_lock = RLock()
 from copy import deepcopy
 
 from services.sample_data import build_sample_foods, build_sample_activities
@@ -30,27 +33,27 @@ class MemoryCollection:
         return None
     
     def insert_one(self, document):
-        doc_id = str(self.counter)
-        self.counter += 1
-        document["_id"] = doc_id
-        self.data[doc_id] = document
-        
-        class InsertResult:
-            def __init__(self, inserted_id):
-                self.inserted_id = inserted_id
-        
-        return InsertResult(doc_id)
-    
+        with _lock:
+            doc_id = str(max(map(int, self.data), default=0) + 1)
+            self.counter += 1
+            document["_id"] = doc_id
+            self.data[doc_id] = document
+            class InsertResult:
+                def __init__(self, inserted_id):
+                    self.inserted_id = inserted_id
+            return InsertResult(doc_id)
+
     def find(self, query=None):
         return list(self.data.values())
     
     def update_one(self, query, update_doc):
-        doc = self.find_one(query)
-        if doc:
-            if "$set" in update_doc:
-                doc.update(update_doc["$set"])
-        return doc
-    
+        with _lock:
+            doc = self.find_one(query)
+            if doc:
+                if "$set" in update_doc:
+                    doc.update(update_doc["$set"])
+            return doc
+
     def count_documents(self, query):
         """Count documents matching the query"""
         count = 0
