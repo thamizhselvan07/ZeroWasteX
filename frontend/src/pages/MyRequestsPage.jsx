@@ -11,7 +11,7 @@ import { buildMapsUrl, isCompletedStatus } from "../utils/food";
 
 export default function MyRequestsPage({ navigate }) {
   const {
-    myRequests,
+    myRequests, foods, auth,
     markPicked,
     loadingState,
     refreshMyRequests,
@@ -21,7 +21,7 @@ export default function MyRequestsPage({ navigate }) {
   } = useAppContext();
 
   const activeRequests = myRequests.filter((food) => food.status === "requested");
-  const completedPickups = myRequests.filter((food) => isCompletedStatus(food.status));
+  const completedPickups = foods.filter(food => food.user_id === auth.user.id && isCompletedStatus(food.status));
 
   useEffect(() => {
     refreshMyRequests().catch(() => {});
@@ -31,15 +31,15 @@ export default function MyRequestsPage({ navigate }) {
     <PageShell
       eyebrow="My Requests"
       title="Manage your requested pickups"
-      description="This page only shows the listings you have claimed. Marking one as picked completes the lifecycle and updates dashboard and profile statistics."
+      description="Confirm each pickup after you collect the food."
     >
       <section className="mb-8 grid gap-5 md:grid-cols-2">
-        <article className="rounded-[1.75rem] border border-white/70 bg-white/80 p-6 shadow-xl shadow-slate-200/60 backdrop-blur">
-          <div className="text-sm font-medium text-slate-500">Active requests</div>
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm backdrop-blur">
+          <div className="text-sm font-medium text-slate-600">Active requests</div>
           <div className="mt-4 text-4xl font-semibold tracking-tight text-slate-950">{activeRequests.length}</div>
         </article>
-        <article className="rounded-[1.75rem] border border-white/70 bg-white/80 p-6 shadow-xl shadow-slate-200/60 backdrop-blur">
-          <div className="text-sm font-medium text-slate-500">Completed pickups</div>
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm backdrop-blur">
+          <div className="text-sm font-medium text-slate-600">Completed pickups</div>
           <div className="mt-4 text-4xl font-semibold tracking-tight text-slate-950">{completedPickups.length}</div>
         </article>
       </section>
@@ -55,7 +55,7 @@ export default function MyRequestsPage({ navigate }) {
                 <button
                   type="button"
                   onClick={() => navigate("/pickup")}
-                  className="rounded-full bg-gradient-to-r from-teal-500 via-sky-500 to-green-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/20"
+                  className="rounded-full bg-emerald-800 hover:bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-sm"
                 >
                   Find food to pick up
                 </button>
@@ -105,20 +105,18 @@ export default function MyRequestsPage({ navigate }) {
             selectedFoodId={selectedFoodId}
             userLocation={userLocation}
           />
-          <div className="rounded-[1.75rem] border border-white/70 bg-white/85 p-6 shadow-xl shadow-slate-200/60 backdrop-blur">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm backdrop-blur">
             <div className="flex items-center gap-3">
               <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
                 <PackageCheck className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-slate-950">Completion rule</h2>
-                <p className="text-sm text-slate-500">Only the volunteer who requested the food can close it.</p>
+                <h2 className="text-lg font-semibold text-slate-950">Confirm a pickup</h2>
+                <p className="text-sm text-slate-600">Only the volunteer who requested the food can close it.</p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-7 text-slate-500">
-              When you click <span className="font-semibold text-slate-900">Mark as Picked</span>, the backend
-              stores the pickup user and timestamp, removes the item from active lists, and rolls the update into
-              your profile history.
+            <p className="mt-4 text-sm leading-7 text-slate-600">
+              Select Mark as Picked after collection. You can review completed pickups on your profile.
             </p>
           </div>
         </div>

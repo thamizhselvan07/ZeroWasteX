@@ -62,6 +62,7 @@ function App() {
       window.history.pushState({}, "", path);
     }
 
+    window.scrollTo({top:0, behavior:"instant"});
     setPathname(path);
   };
 
@@ -82,10 +83,10 @@ function App() {
 
   if (bootLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-900">
         <div className="text-center">
           <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-white/20 border-t-teal-300" />
-          <p className="mt-4 text-sm font-medium text-slate-300">Loading ZeroWasteX...</p>
+          <p className="mt-4 text-sm font-medium text-slate-700">Loading ZeroWasteX...</p>
         </div>
       </div>
     );
@@ -146,7 +147,7 @@ function App() {
     }
 
     content = (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen network">
         <Navbar
           currentUser={auth.user}
           pathname={activePath}
@@ -157,7 +158,7 @@ function App() {
           onNavigate={navigate}
         />
         <AnimatePresence mode="wait">
-          <motion.main
+          <motion.main id="content"
             key={activePath}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -172,7 +173,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950">
+    <div className="min-h-screen bg-slate-50">
       <Toaster
         position="top-right"
         toastOptions={{

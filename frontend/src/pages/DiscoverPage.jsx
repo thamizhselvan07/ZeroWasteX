@@ -30,14 +30,14 @@ export default function DiscoverPage({ navigate }) {
           <button
             type="button"
             onClick={() => navigate("/pickup")}
-            className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-teal-700 shadow-lg transition hover:scale-[1.02]"
+            className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-teal-700 shadow-sm transition hover:scale-[1.02]"
           >
             Start pickup
           </button>
           <button
             type="button"
             onClick={() => navigate("/add-food")}
-            className="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+            className="rounded-xl border border-emerald-800 bg-white px-6 py-3 text-sm font-semibold text-emerald-900"
           >
             Donate food
           </button>
@@ -57,9 +57,9 @@ export default function DiscoverPage({ navigate }) {
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <article key={item.label} className="rounded-[1.75rem] border border-white/70 bg-white/80 p-6 shadow-xl shadow-slate-200/60 backdrop-blur">
+            <article key={item.label} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm backdrop-blur">
               <div className="flex items-center justify-between">
-                <div className="text-sm font-medium text-slate-500">{item.label}</div>
+                <div className="text-sm font-medium text-slate-600">{item.label}</div>
                 <div className="rounded-2xl bg-teal-50 p-3 text-teal-700">
                   <Icon className="h-5 w-5" />
                 </div>
@@ -80,11 +80,11 @@ export default function DiscoverPage({ navigate }) {
           userLocation={userLocation}
         />
 
-        <aside className="rounded-[1.75rem] border border-white/70 bg-white/85 p-6 shadow-xl shadow-slate-200/60 backdrop-blur">
+        <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm backdrop-blur">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-slate-950">Activity feed</h2>
-              <p className="mt-1 text-sm text-slate-500">Real-time donor and volunteer actions</p>
+              <p className="mt-1 text-sm text-slate-600">Real-time donor and volunteer actions</p>
             </div>
             <div className="rounded-full bg-teal-50 px-4 py-2 text-sm font-medium text-teal-700">Live</div>
           </div>
@@ -105,7 +105,7 @@ export default function DiscoverPage({ navigate }) {
                   className="rounded-2xl bg-slate-50 px-4 py-4"
                 >
                   <div className="font-medium text-slate-900">{activity.message}</div>
-                  <div className="mt-1 text-sm text-slate-500">
+                  <div className="mt-1 text-sm text-slate-600">
                     {activity.actor?.name || "ZeroWasteX"} | {activity.target?.food_name || "Network event"}
                   </div>
                 </motion.div>
@@ -119,7 +119,7 @@ export default function DiscoverPage({ navigate }) {
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Available now</h2>
-            <p className="mt-2 text-sm text-slate-500">Matching offers appear in order of pickup deadline.</p>
+            <p className="mt-2 text-sm text-slate-600">Matching offers appear in order of pickup deadline.</p>
           </div>
           <button
             type="button"
@@ -140,7 +140,7 @@ export default function DiscoverPage({ navigate }) {
               <button
                 type="button"
                 onClick={() => navigate("/add-food")}
-                className="rounded-full bg-gradient-to-r from-teal-500 via-sky-500 to-green-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/20"
+                className="rounded-full bg-emerald-800 hover:bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-sm"
               >
                 Publish a donation
               </button>

@@ -1,90 +1,33 @@
-import { motion } from "framer-motion";
-import {
-  BarChart3,
-  Compass,
-  LogOut,
-  MapPinned,
-  PackageCheck,
-  PackagePlus,
-  Trophy,
-  UserRound,
-} from "lucide-react";
+import { useState } from "react";
+import { LayoutDashboard, Compass, PackageCheck, MapPin, Trophy, Leaf, Plus, Menu, X } from "lucide-react";
 
-const navItems = [
-  { path: "/discover", label: "Discover", icon: Compass },
-  { path: "/pickup", label: "Pickup", icon: MapPinned },
-  { path: "/my-requests", label: "My Requests", icon: PackageCheck },
-  { path: "/dashboard", label: "Dashboard", icon: BarChart3 },
-  { path: "/leaderboard", label: "Leaderboard", icon: Trophy },
-  { path: "/profile", label: "Profile", icon: UserRound },
+const links = [
+  ["/dashboard", "Dashboard", LayoutDashboard],
+  ["/discover", "Discover", Compass],
+  ["/pickup", "Pickups", MapPin],
+  ["/my-requests", "My requests", PackageCheck],
+  ["/leaderboard", "Leaderboard", Trophy],
 ];
 
-function Navbar({ pathname, currentUser, onNavigate, onLogout }) {
-  return (
-    <header className="fixed top-4 left-4 right-4 z-50 rounded-full border border-white/20 bg-white/10 shadow-glow backdrop-blur-2xl animate-float">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
-        <button type="button" onClick={() => onNavigate("/discover")} className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-pink-500 text-white shadow-glow">
-            <MapPinned className="h-5 w-5" />
-          </div>
-          <div className="text-left hidden sm:block">
-            <div className="text-base font-bold tracking-tight text-white hover:text-brand-200 transition">ZeroWasteX</div>
-          </div>
-        </button>
-
-        <nav className="flex flex-wrap gap-1 md:gap-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.path;
-
-            return (
-              <button
-                key={item.path}
-                type="button"
-                onClick={() => onNavigate(item.path)}
-                className={`relative flex items-center gap-2 rounded-full px-3 py-1.5 md:px-4 md:py-2 text-sm font-medium transition ${
-                  active ? "text-white" : "text-white/60 hover:text-white"
-                }`}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-white/20 shadow-glow"
-                    transition={{ type: "spring", stiffness: 320, damping: 30 }}
-                  />
-                ) : null}
-                <span className="relative z-10 flex items-center gap-2">
-                  <Icon className="h-4 w-4" />
-                  <span className="hidden md:inline">{item.label}</span>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="hidden rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white/80 shadow-sm lg:flex">
-            {currentUser?.name}
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate("/add-food")}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 px-4 py-2 md:px-5 md:py-2.5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-1 hover:scale-105"
-          >
-            <PackagePlus className="h-4 w-4" />
-            <span className="hidden md:inline">Donate Food</span>
-          </button>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/80 transition hover:bg-rose-500 hover:text-white"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-    </header>
-  );
+export default function Navbar({ pathname, currentUser, onNavigate, onLogout }) {
+  const [open, toggle] = useState(false);
+  const go = path => { toggle(false); if (pathname !== path) onNavigate(path); };
+  const current = path => pathname === path ? "page" : undefined;
+  return <header className="workspace-bar" onKeyDown={e => {
+    if (e.key === "Escape" && open) { toggle(false); document.getElementById("menu-trigger").focus(); }
+  }}>
+    <div className="workspace-width nav-line">
+      <button className="wordmark" onClick={() => go("/dashboard")}><Leaf size={24}/>ZeroWaste<span>X</span></button>
+      <button className="menu-trigger" id="menu-trigger" aria-expanded={open} aria-controls="workspace-links" aria-label={open?"Close menu":"Open menu"} onClick={()=>toggle(!open)}>{open?<X/>:<Menu/>}</button>
+      <nav id="workspace-links" className={open?"expanded":""} aria-label="Main navigation">
+        {links.map(([path,label,Icon])=><button key={path} aria-current={current(path)} onClick={()=>go(path)}><Icon size={17}/>{label}</button>)}
+        <button className="mobile-link" onClick={()=>go("/profile")}>Profile</button>
+        <button className="mobile-link" onClick={onLogout}>Sign out</button>
+      </nav>
+      <button className="donate" aria-current={current("/add-food")} onClick={()=>go("/add-food")}><Plus size={18}/>Donate food</button>
+      <button className="initials" aria-label="Profile" title={currentUser.name} aria-current={current("/profile")} onClick={()=>go("/profile")}>
+        {currentUser.name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase()}
+      </button>
+    </div>
+  </header>;
 }
-
-export default Navbar;

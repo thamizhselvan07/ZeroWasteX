@@ -27,8 +27,8 @@ export default function LandingPage(){
  <section className="zx-hero"><div><div className="zx-tag"><MapPin size={16}/> Community food rescue</div>
  <h1>Surplus food.<br/><em>Shared locally.</em></h1>
  <p>Offer extra portions, find food nearby or volunteer for a pickup. See each handoff through from listing to collection.</p>
- <div className="zx-row"><a className="zx-btn" href="/demo">Try a rescue <ArrowRight size={20}/></a><a href="/signup" className="zx-btn alt">Start sharing</a></div>
- <small>Explore six fictional Chennai listings without an account.</small></div><Basket/></section>
+ <div className="zx-row"><a className="zx-btn" href="/signup">Join the network <ArrowRight size={20}/></a><a href="/login" className="zx-btn alt">Sign in</a></div>
+ <small>For donors, volunteers and community organisations.</small></div><Basket/></section>
  <section className="zx-grid steps">{[[HandHeart,'Offer food','Add portions, a pickup area and a collection deadline.'],[CalendarClock,'Reserve a pickup','Choose a listing you can collect within the window.'],[PackageCheck,'Confirm collection','Mark the handoff complete and track collected portions.']].map(([Icon,title,desc],i)=><article key={title}><Icon/><h2>{i+1}. {title}</h2><p>{desc}</p></article>)}</section>
  </main></div>
 }

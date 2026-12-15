@@ -54,7 +54,7 @@ export default function PickupPage({ navigate }) {
     <PageShell
       eyebrow="Pickup"
       title="Food ready for pickup"
-      description="This queue only shows listings that are still available. Requesting an item immediately moves it into your active requests workflow."
+      description="Choose an offer you can collect before its deadline."
     >
       <section className="mb-8 flex flex-wrap gap-3">
         {filters.map((filter) => (
@@ -64,7 +64,7 @@ export default function PickupPage({ navigate }) {
             onClick={() => { if (filter.key === "nearby" && !userLocation) locate(); setActiveFilter(filter.key); }}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               activeFilter === filter.key
-                ? "bg-gradient-to-r from-teal-500 via-sky-500 to-green-500 text-white shadow-lg shadow-teal-500/20"
+                ? "bg-emerald-800 hover:bg-emerald-900 text-white shadow-sm"
                 : "border border-slate-200 bg-white text-slate-700 hover:border-teal-200 hover:text-teal-700"
             }`}
           >
@@ -84,7 +84,7 @@ export default function PickupPage({ navigate }) {
                 <button
                   type="button"
                   onClick={() => navigate("/discover")}
-                  className="rounded-full bg-gradient-to-r from-teal-500 via-sky-500 to-green-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/20"
+                  className="rounded-full bg-emerald-800 hover:bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-sm"
                 >
                   Back to discover
                 </button>
@@ -131,20 +131,18 @@ export default function PickupPage({ navigate }) {
             selectedFoodId={selectedFoodId}
             userLocation={userLocation}
           />
-          <div className="rounded-[1.75rem] border border-white/70 bg-white/85 p-6 shadow-xl shadow-slate-200/60 backdrop-blur">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm backdrop-blur">
             <div className="flex items-center gap-3">
               <div className="rounded-2xl bg-teal-50 p-3 text-teal-700">
                 <MapPinned className="h-5 w-5" />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-950">Pickup workflow</h2>
-                <p className="text-sm text-slate-500">Available -&gt; Requested -&gt; Picked</p>
+                <p className="text-sm text-slate-600">Available -&gt; Requested -&gt; Picked</p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-7 text-slate-500">
-              Requesting a card immediately changes its backend status to
-              <span className="font-semibold text-slate-900"> requested</span>, removes the item from this page,
-              and places it under <span className="font-semibold text-slate-900">My Requests</span>.
+            <p className="mt-4 text-sm leading-7 text-slate-600">
+              Open My requests after reserving a pickup. Confirm collection only after the handoff.
             </p>
           </div>
         </div>
