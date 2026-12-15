@@ -33,7 +33,7 @@ export default function PickupPage({ navigate }) {
   }, [refreshFoods, refreshMyRequests]);
 
   const availableFoods = useMemo(() => {
-    const base = foods.filter((food) => food.status === "available");
+    const base = foods.filter((food) => food.status === "available" && Date.parse(food.expiry_time)>Date.now());
 
     return base.filter((food) => {
       if (activeFilter === "nearby") {

@@ -30,7 +30,7 @@ export function AppProvider({ children }) {
     markPicked: null,
   });
 
-  useEffect(() => {
+  const locate = () => {
     if (!auth?.token || !navigator.geolocation) {
       return;
     }
@@ -42,9 +42,9 @@ export function AppProvider({ children }) {
           lng: position.coords.longitude,
         });
       },
-      () => {}
+      () => toast.error('Location unavailable. You can still browse by area.')
     );
-  }, [auth?.token]);
+  };
 
   useEffect(() => {
     const bootstrapAuth = async () => {
@@ -249,7 +249,7 @@ export function AppProvider({ children }) {
 
   const stats = useMemo(() => {
     const drafts = foods.filter((food) => food.status === "draft");
-    const available = foods.filter((food) => food.status === "available");
+    const available = foods.filter((food) => food.status === "available" && Date.parse(food.expiry_time)>Date.now());
     const requested = foods.filter((food) => food.status === "requested");
     const completed = foods.filter((food) => isCompletedStatus(food.status));
     const myRequested = myRequests.filter((food) => food.status === "requested");
@@ -279,6 +279,7 @@ export function AppProvider({ children }) {
     selectedFoodId,
     setSelectedFoodId,
     userLocation,
+    locate,
     loadingState,
     stats,
     completeAuth,

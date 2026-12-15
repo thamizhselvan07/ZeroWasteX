@@ -117,7 +117,7 @@ function App() {
         />
       );
     } else {
-      content = <LandingPage onGetStarted={() => navigate("/signup")} onLogin={() => navigate("/login")} />;
+      content = <LandingPage />;
     }
   } else {
     const activePath = getRouteFromPath(pathname) || appRoutes.dashboard;

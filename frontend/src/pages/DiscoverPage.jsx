@@ -1,3 +1,4 @@
+import {useState} from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Clock3, HeartHandshake, PackageCheck, PackageOpen } from "lucide-react";
 
@@ -9,17 +10,21 @@ import { useAppContext } from "../context/AppContext";
 import { buildMapsUrl } from "../utils/food";
 
 export default function DiscoverPage({ navigate }) {
-  const { activityFeed, foods, requestFood, loadingState, selectedFoodId, setSelectedFoodId, stats, userLocation } =
+  const { activityFeed, foods, requestFood, loadingState, selectedFoodId, setSelectedFoodId, stats, userLocation, locate } =
     useAppContext();
 
-  const availableFoods = foods.filter((food) => food.status === "available").slice(0, 3);
-  const mapFoods = foods;
+  const [query, search] = useState("");
+  const availableFoods = foods.filter(food =>
+    food.status === "available" && Date.parse(food.expiry_time)>Date.now() &&
+    [food.name,food.location?.address,food.type].join(" ").toLowerCase().includes(query.trim().toLowerCase())
+  ).sort((a,b)=>Date.parse(a.expiry_time)-Date.parse(b.expiry_time));
+  const mapFoods = availableFoods;
 
   return (
     <PageShell
       eyebrow="Discover"
-      title="See the live ZeroWasteX rescue network in one place"
-      description="Track what is available right now, where the next pickup is happening, and how the lifecycle moves from draft to available to requested to picked."
+      title="Find a pickup"
+      description="Search by food or area. Share your location only if you want distance estimates."
       action={
         <div className="flex flex-col gap-3 sm:flex-row">
           <button
@@ -39,6 +44,10 @@ export default function DiscoverPage({ navigate }) {
         </div>
       }
     >
+      <div className="mb-6 flex gap-3 flex-wrap text-slate-900">
+        <input aria-label="Filter map and offers" type="search" className="flex-1 min-w-0 p-3 border border-slate-300 rounded-xl" placeholder="Search food or pickup area" value={query} onChange={e=>search(e.target.value)}/>
+        <button className="rounded-xl px-4 py-3 bg-teal-800 text-white" onClick={locate}>Use my location</button>
+      </div>
       <section className="grid gap-5 md:grid-cols-4">
         {[
           { label: "Drafts", value: stats.draftCount, icon: HeartHandshake },
@@ -110,7 +119,7 @@ export default function DiscoverPage({ navigate }) {
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Available now</h2>
-            <p className="mt-2 text-sm text-slate-500">This view previews the live pickup inventory.</p>
+            <p className="mt-2 text-sm text-slate-500">Matching offers appear in order of pickup deadline.</p>
           </div>
           <button
             type="button"

@@ -38,7 +38,7 @@ function Login({ onBack, onSwitch, onSuccess }) {
           Back
         </button>
         <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="mt-2 text-sm text-emerald-50/75">Login to manage pickups and food rescue activity.</p>
+        <p className="mt-2 text-sm text-emerald-50/75">Sign in to manage pickups or <a className="underline" href="/demo">try the demo without an account</a>.</p>
 
         {errorMessage ? (
           <div className="mt-6 flex items-center justify-between rounded-2xl border border-rose-300/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">

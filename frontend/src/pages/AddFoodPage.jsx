@@ -62,6 +62,7 @@ function AddFoodPage({ navigate }) {
   };
 
   const handlePublish = async () => {
+    if (!(Date.parse(formData.expiry_time)>Date.now())) { setErrorMessage("Choose a future pickup deadline."); return; }
     setErrorMessage("");
 
     try {
@@ -70,7 +71,7 @@ function AddFoodPage({ navigate }) {
         quantity: formData.quantity,
         type: formData.type,
         status: "available",
-        expiry_time: formData.expiry_time,
+        expiry_time: new Date(formData.expiry_time).toISOString(),
         pickup_notes: formData.pickup_notes,
         image_url: formData.image_url,
         location: {
@@ -95,7 +96,7 @@ function AddFoodPage({ navigate }) {
   return (
     <PageShell
       eyebrow="Donation Workflow"
-      title="Draft -> available in one clear publishing flow"
+      title="Share surplus food"
       description="Step through food details, confirm the pickup location, and publish the listing so it appears immediately on the pickup board, map, and dashboard."
     >
       <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
