@@ -107,17 +107,16 @@ function AddFoodPage({ navigate }) {
               Donation lifecycle
             </div>
             <h2 className="mt-5 text-3xl font-semibold tracking-tight text-slate-950">
-              Draft, validate, publish
+              Plan the handoff
             </h2>
             <p className="mt-4 text-sm leading-7 text-slate-500">
-              The donor flow is explicit: <span className="font-semibold text-slate-900">draft</span> while editing,
-              then <span className="font-semibold text-slate-900">available</span> once published for pickup teams.
+              Use a public pickup point. Include ingredients and known allergens in the notes. Your listing becomes visible to other members when published.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { label: "Listing time", value: "< 60 sec", icon: TimerReset },
+              { label: "Pickup", value: "Set deadline", icon: TimerReset },
               { label: "Location aware", value: "GPS ready", icon: MapPinned },
               { label: "Media support", value: "Photo URL", icon: Camera },
             ].map((item) => {

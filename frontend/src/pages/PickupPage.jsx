@@ -11,7 +11,7 @@ import { buildMapsUrl, calculateDistanceInKm, isUrgentFood } from "../utils/food
 
 const filters = [
   { key: "all", label: "All available" },
-  { key: "nearby", label: "Nearby" },
+  { key: "nearby", label: "Within 10 km" },
   { key: "urgent", label: "Urgent" },
 ];
 
@@ -25,6 +25,7 @@ export default function PickupPage({ navigate }) {
     selectedFoodId,
     setSelectedFoodId,
     userLocation,
+    locate,
   } = useAppContext();
   const [activeFilter, setActiveFilter] = useState("all");
 
@@ -60,7 +61,7 @@ export default function PickupPage({ navigate }) {
           <button
             key={filter.key}
             type="button"
-            onClick={() => setActiveFilter(filter.key)}
+            onClick={() => { if (filter.key === "nearby" && !userLocation) locate(); setActiveFilter(filter.key); }}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               activeFilter === filter.key
                 ? "bg-gradient-to-r from-teal-500 via-sky-500 to-green-500 text-white shadow-lg shadow-teal-500/20"
@@ -123,7 +124,7 @@ export default function PickupPage({ navigate }) {
 
         <div className="space-y-6">
           <MapView
-            foods={foods}
+            foods={availableFoods}
             onSelectFood={setSelectedFoodId}
             onRequestFood={requestFood}
             requestLoadingId={loadingState.requestFood}

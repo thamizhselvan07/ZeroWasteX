@@ -177,14 +177,6 @@ export function AppProvider({ children }) {
     });
   }, [auth?.token, bootLoading, syncOperationalData]);
 
-  useEffect(() => {
-    console.log("All foods:", foods);
-  }, [foods]);
-
-  useEffect(() => {
-    console.log("My requests:", myRequests);
-  }, [myRequests]);
-
   const completeAuth = (payload) => {
     const nextAuth = { token: payload.token, user: payload.user };
     persistAuth(nextAuth);
@@ -194,6 +186,7 @@ export function AppProvider({ children }) {
   const logout = () => {
     clearStoredAuth();
     setAuth(null);
+    setUserLocation(null);
     setFoods([]);
     setMyRequests([]);
     setActivityFeed([]);
@@ -226,7 +219,9 @@ export function AppProvider({ children }) {
       await syncOperationalData();
       return response.data.food;
     } catch (error) {
-      throw new Error(getApiErrorMessage(error, "Unable to request this pickup."));
+      toast.error(getApiErrorMessage(error, "Unable to request this pickup."));
+      refreshFoods().catch(() => {});
+      throw error;
     } finally {
       setLoadingState((current) => ({ ...current, requestFood: null }));
     }
@@ -253,7 +248,7 @@ export function AppProvider({ children }) {
     const requested = foods.filter((food) => food.status === "requested");
     const completed = foods.filter((food) => isCompletedStatus(food.status));
     const myRequested = myRequests.filter((food) => food.status === "requested");
-    const myCompleted = myRequests.filter((food) => isCompletedStatus(food.status));
+    const myCompleted = completed.filter((food) => food.user_id === auth?.user?.id);
     const myDonations = foods.filter((food) => food.donor_id === auth?.user?.id || food.donor?.user_id === auth?.user?.id);
 
     return {
